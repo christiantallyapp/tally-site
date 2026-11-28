@@ -122,7 +122,11 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var value = email.value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) || value.length > 254) {
+    // After the @: only letters, numbers, hyphens and dots, ending in a real-looking
+    // ending (.com, .org). Catches typos like "name@gmail.com," or "name@gmail.".
+    // Same rule in the database (supabase/migrations/0012_stricter_waitlist_email.sql).
+    var looksRight = /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+    if (!looksRight.test(value) || value.length > 254) {
       show('That email doesn’t look right.', true);
       email.focus();
       return;
